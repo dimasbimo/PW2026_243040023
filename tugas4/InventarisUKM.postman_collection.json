@@ -1,0 +1,257 @@
+{
+  "info": {
+    "name": "Inventaris UKM API - Tugas Modul 4",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3001"
+    },
+    {
+      "key": "idBaru",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Ambil daftar barang",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/barang"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Daftar berupa array', () => pm.expect(pm.response.json().data).to.be.an('array'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Filter barang elektronik",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/barang?cari=kamera&kategori=Elektronik"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Hasil pencarian memuat Kamera Dokumentasi', () => pm.expect(pm.response.json().data.map(item => item.nama)).to.include('Kamera Dokumentasi'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Tambah mikrofon",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nama\": \"Mikrofon\",\n  \"kategori\": \"Elektronik\",\n  \"jumlah\": 2\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/barang"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 201', () => pm.response.to.have.status(201));",
+              "const item = pm.response.json().data;",
+              "pm.test('Barang baru tersimpan', () => pm.expect(item.nama).to.eql('Mikrofon'));",
+              "if (pm.response.code === 201) pm.collectionVariables.set('idBaru', item.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Ambil detail barang baru",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/barang/{{idBaru}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Jumlah awal dua unit', () => pm.expect(pm.response.json().data.jumlah).to.eql(2));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - Perbarui jumlah dan status",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"jumlah\": 3,\n  \"tersedia\": false\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/barang/{{idBaru}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "const item = pm.response.json().data;",
+              "pm.test('Jumlah tiga dan status dipinjam', () => { pm.expect(item.jumlah).to.eql(3); pm.expect(item.tersedia).to.eql(false); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 - Tolak jumlah nol",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"jumlah\": 0\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/barang/{{idBaru}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 400', () => pm.response.to.have.status(400));",
+              "pm.test('Bodi menjelaskan validasi jumlah', () => pm.expect(pm.response.json().pesan).to.include('jumlah'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 - Tolak nama kosong",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nama\": \"\",\n  \"kategori\": \"Elektronik\",\n  \"jumlah\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/barang"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 400', () => pm.response.to.have.status(400));",
+              "pm.test('Bodi menjelaskan validasi nama', () => pm.expect(pm.response.json().pesan).to.include('nama'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 - Hapus barang baru",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/barang/{{idBaru}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Bodi mengonfirmasi penghapusan', () => pm.expect(pm.response.json().pesan).to.include('berhasil dihapus'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 - Cek ID yang telah dihapus",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/barang/{{idBaru}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 404', () => pm.response.to.have.status(404));",
+              "pm.test('Bodi menjelaskan ID tidak ditemukan', () => pm.expect(pm.response.json().pesan).to.include('tidak ditemukan'));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
