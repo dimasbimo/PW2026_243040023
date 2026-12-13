@@ -12,5 +12,6 @@ model Note {
   id        Int      @id @default(autoincrement())
   title     String
   content   String
+  category  String   @default("Umum")
   createdAt DateTime @default(now())
 }

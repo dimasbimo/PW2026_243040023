@@ -1,4 +1,5 @@
 import { connection } from "next/server";
+import { DEFAULT_NOTE_CATEGORY, NOTE_CATEGORIES } from "@/lib/note-category";
 import { createNote, deleteNote, getNotes, updateNote } from "./actions";
 
 export default async function HomePage() {
@@ -25,6 +26,17 @@ export default async function HomePage() {
           required
           className="w-full rounded border border-slate-300 p-2 text-sm"
         />
+        <div className="space-y-1">
+          <label htmlFor="note-category" className="block text-sm font-medium">Kategori</label>
+          <select
+            id="note-category"
+            name="category"
+            defaultValue={DEFAULT_NOTE_CATEGORY}
+            className="w-full rounded border border-slate-300 p-2 text-sm"
+          >
+            {NOTE_CATEGORIES.map((category) => <option key={category}>{category}</option>)}
+          </select>
+        </div>
         <button type="submit" className="rounded bg-black px-4 py-2 text-sm text-white">
           Simpan Catatan
         </button>
@@ -37,6 +49,9 @@ export default async function HomePage() {
         ) : (
           notes.map((note) => (
             <article key={note.id} className="space-y-2 rounded border border-slate-300 bg-white p-4">
+              <p className="inline-block rounded bg-slate-100 px-2 py-1 text-xs font-medium text-slate-700">
+                {note.category}
+              </p>
               <form action={updateNote} className="space-y-2">
                 <input type="hidden" name="id" value={note.id} />
                 <input

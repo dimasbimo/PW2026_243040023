@@ -2,6 +2,7 @@
 
 import { Prisma } from "@prisma/client";
 import { revalidatePath } from "next/cache";
+import { DEFAULT_NOTE_CATEGORY, NOTE_CATEGORIES } from "@/lib/note-category";
 import { prisma } from "@/lib/prisma";
 
 function readText(formData: FormData, name: string) {
@@ -31,7 +32,11 @@ export async function createNote(formData: FormData) {
   const content = readText(formData, "content");
   if (!title || !content) return;
 
-  await prisma.note.create({ data: { title, content } });
+  const requestedCategory = readText(formData, "category").toLowerCase();
+  const category = NOTE_CATEGORIES.find((option) => option.toLowerCase() === requestedCategory)
+    ?? DEFAULT_NOTE_CATEGORY;
+
+  await prisma.note.create({ data: { title, content, category } });
   revalidatePath("/");
 }
 
